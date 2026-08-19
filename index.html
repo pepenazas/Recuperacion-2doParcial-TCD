@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Parcial 2: Taller de Cultura Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; }
+        .gradient-btn {
+            background: linear-gradient(135deg, #00f5d4 0%, #7b2cbf 100%);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 md:p-6 text-slate-100">
+
+    <div class="w-full max-w-3xl bg-slate-900 border-2 border-emerald-500/30 rounded-3xl shadow-2xl p-6 md:p-10">
+        
+        <!-- ENCABEZADO INSTITUCIONAL -->
+        <div class="text-center border-b border-slate-800 pb-6 mb-6">
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                Taller de Cultura Digital • Parcial 2
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-white mt-3">Examen de Sistemas Ciberfísicos e IoT</h1>
+            <p class="text-slate-400 text-xs md:text-sm mt-1">Evaluación oficial con registro automático de intentos</p>
+        </div>
+
+        <!-- PANTALLA 1: REGISTRO DEL ALUMNO -->
+        <div id="screen-welcome" class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">Nombre Completo del Alumno:</label>
+                <input type="text" id="student-name" placeholder="Ej. María Fernanda González" class="w-full px-4 py-3.5 bg-slate-800 border-2 border-slate-700 rounded-xl focus:border-cyan-400 outline-none text-white font-medium">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">Grado y Grupo:</label>
+                <select id="student-group" class="w-full px-4 py-3.5 bg-slate-800 border-2 border-slate-700 rounded-xl focus:border-cyan-400 outline-none text-white font-medium">
+                    <option value="">-- Selecciona tu Grupo --</option>
+                    <option value="401">Grupo 401</option>
+                    <option value="402">Grupo 402</option>
+                    <option value="403">Grupo 403</option>
+                </select>
+            </div>
+
+            <div id="prev-attempts-alert" class="hidden p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs leading-relaxed">
+                ⚠️ <strong>Aviso de Registro:</strong> Ya cuentas con intentos previos registrados en este equipo para el Parcial 2. Este nuevo intento se agregará a tu historial.
+            </div>
+
+            <button onclick="startExam()" class="w-full gradient-btn text-slate-950 font-black py-4 rounded-xl shadow-lg uppercase tracking-wider text-sm mt-4">
+                Comenzar Examen
+            </button>
+        </div>
+
+        <!-- PANTALLA 2: PREGUNTAS -->
+        <div id="screen-quiz" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+                <div>
+                    <span id="display-user" class="text-sm font-bold text-cyan-300"></span>
+                    <span id="display-attempt-badge" class="ml-2 text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="text-sm font-bold text-slate-300">
+                    Pregunta <span id="current-q" class="text-cyan-400">1</span> de 20
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-500 transition-all duration-300" style="width: 5%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-base md:text-lg font-bold text-white leading-relaxed"></h2>
+
+            <div id="options-container" class="space-y-3"></div>
+
+            <div id="feedback-panel" class="hidden p-4 rounded-xl text-sm leading-relaxed border-l-4"></div>
+
+            <button id="btn-next" onclick="nextQuestion()" class="hidden w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold py-3.5 rounded-xl uppercase tracking-wider text-xs">
+                Siguiente Pregunta ➔
+            </button>
+        </div>
+
+        <!-- PANTALLA 3: RESULTADOS E HISTORIAL DE INTENTOS -->
+        <div id="screen-results" class="hidden text-center space-y-6">
+            <div class="text-5xl">🌿</div>
+            <h2 class="text-2xl font-black text-white">Resultados de la Evaluación</h2>
+            <p id="result-user-info" class="text-cyan-400 font-bold text-base"></p>
+
+            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Aciertos</span>
+                    <p id="result-score" class="text-3xl font-black text-emerald-400 mt-1">0/20</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Calificación</span>
+                    <p id="result-grade" class="text-3xl font-black text-cyan-400 mt-1">0.0</p>
+                </div>
+            </div>
+
+            <!-- TABLA DE HISTORIAL DE INTENTOS -->
+            <div class="text-left mt-8">
+                <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider mb-3">Historial de Intentos Registrados (Parcial 2):</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left bg-slate-800/80 rounded-xl overflow-hidden border border-slate-700">
+                        <thead class="bg-slate-800 text-slate-300 uppercase font-bold border-b border-slate-700">
+                            <tr>
+                                <th class="p-3">Intento</th>
+                                <th class="p-3">Fecha y Hora</th>
+                                <th class="p-3 text-center">Aciertos</th>
+                                <th class="p-3 text-center">Calificación</th>
+                                <th class="p-3 text-center">Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attempts-table-body" class="divide-y divide-slate-700 text-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="pt-4 flex flex-col gap-3">
+                <button onclick="retakeExam()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 rounded-xl uppercase tracking-wider text-xs">
+                    Realizar un Nuevo Intento (Quedará Registrado)
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // BANCO DE 20 REACTIVOS DEL PARCIAL 2 (SISTEMAS CIBERFÍSICOS E IOT)
+        const questions = [
+            { q: "¿Cómo se define un Sistema Ciberfísico (CPS)?", o: ["Una red exclusiva para videojuegos en línea.", "Un ecosistema que conecta de forma continua elementos del mundo físico con sistemas de procesamiento y software.", "Un cable de red trenzado de cobre blindado.", "Un programa para comprimir imágenes estáticas."], a: 1, f: "Los CPS integran la dinámica del mundo físico con capacidades de cómputo, redes y control digital." },
+            { q: "¿Qué es el Internet de las Cosas (IoT)?", o: ["La interconexión digital de objetos cotidianos a la red para recopilar e intercambiar datos en tiempo real.", "Un procesador de texto para oficinas.", "Una red que solo conecta computadoras de escritorio.", "Un algoritmo para borrar contraseñas bancarias."], a: 0, f: "El IoT permite que objetos comunes adquieran sensores y conectividad para interactuar de forma autónoma." },
+            { q: "En la automatización inteligente, ¿cuál es la función principal de un SENSOR?", o: ["Mover piezas mecánicas de forma directa.", "Capturar variables o magnitudes físicas del entorno y transformarlas en datos digitales procesables.", "Guardar copias de seguridad en la nube.", "Bloquear virus informáticos."], a: 1, f: "Los sensores actúan como los sentidos del sistema, traduciendo variables reales (temperatura, luz, humedad) a señales digitales." },
+            { q: "En la automatización inteligente, ¿cuál es la función principal de un ACTUADOR?", o: ["Medir la radiación solar ambiental.", "Recibir una orden digital del algoritmo y ejecutar una acción física, mecánica o luminosa en el entorno.", "Traducir código fuente a español.", "Organizar archivos en carpetas."], a: 1, f: "Los actuadores ejecutan físicamente las decisiones lógicas tomadas por el sistema (ej. encender motores o abrir válvulas)." },
+            { q: "¿Cuál es el flujo operativo y lógico básico de un sistema inteligente?", o: ["Actuador -> Algoritmo -> Sensor", "Sensor -> Algoritmo -> Actuador", "Algoritmo -> Actuador -> Sensor", "Sensor -> Actuador -> Algoritmo"], a: 1, f: "El ciclo operativo siempre inicia capturando datos (Sensor), evaluándolos (Algoritmo) y ejecutando la respuesta (Actuador)." },
+            { q: "¿Por qué se considera al algoritmo como el 'cerebro' de un prototipo tecnológico?", o: ["Porque es el componente que más energía eléctrica consume.", "Porque analiza las entradas de los sensores y toma decisiones automatizadas bajo reglas lógicas.", "Porque regula la temperatura física del circuito.", "Porque diseña interfaces visuales automáticamente."], a: 1, f: "El algoritmo contiene la lógica de control para determinar cuándo y cómo deben reaccionar los actuadores." },
+            { q: "¿Qué describe el concepto de 'Ciclo de Retroalimentación' (Feedback Loop) en automatización?", o: ["Apagar y encender el equipo repetidamente.", "El proceso donde la acción del actuador altera el entorno, haciendo que los sensores capturen nuevos datos en un bucle continuo.", "Copiar código fuente de otros proyectos.", "Cambiar cables de red dañados."], a: 1, f: "La retroalimentación permite al sistema evaluar el impacto de sus propias acciones y autorregularse continuamente." },
+            { q: "En un prototipo sustentable de riego automatizado, ¿qué componente cumple la función de actuador?", o: ["El sensor de humedad en tierra.", "Una electroválvula de paso de agua controlada por relevador.", "El código programado en el microcontrolador.", "El cable de alimentación USB."], a: 1, f: "La electroválvula altera físicamente el paso del agua al abrirse o cerrarse mecánicamente." },
+            { q: "¿Cómo ayuda el Internet de las Cosas (IoT) a la conservación ambiental en ciudades inteligentes?", o: ["Aumentando el consumo de energía eléctrica general.", "Monitoreando variables ambientales para activar recursos como agua y luz solo cuando sea estrictamente necesario.", "Sustituyendo todos los árboles por sensores artificiales.", "Desconectando la red eléctrica en las noches."], a: 1, f: "El monitoreo en tiempo real evita el desperdicio de recursos energéticos e hídricos al dosificarlos con precisión." },
+            { q: "¿Qué sensor es el más adecuado para medir el nivel de llenado de un contenedor de reciclaje de forma automatizada?", o: ["Sensor térmico de temperatura.", "Sensor ultrasónico o de proximidad.", "Resistencia eléctrica variable.", "Sensor de vibración mecánica."], a: 1, f: "El sensor ultrasónico calcula la distancia mediante ondas de sonido, ideal para estimar el volumen ocupado." },
+            { q: "Si un prototipo detecta presencia de humo y activa un zumbador (buzzer) sonoro, ¿qué función cumple el zumbador?", o: ["Sensor de entrada", "Actuador de aviso sonoro", "Algoritmo de control", "Unidad de almacenamiento"], a: 1, f: "El zumbador emite una señal física acústica en respuesta a la orden del sistema, actuando en el entorno." },
+            { q: "¿Por qué es fundamental realizar un diagrama o esquema técnico de conexiones antes de ensamblar un circuito?", o: ["Para que el prototipo se vea estéticamente llamativo.", "Para mapear el flujo de señales, la correcta polaridad y evitar cortocircuitos o daños a componentes.", "Porque los componentes no funcionan sin un dibujo previo.", "Para cambiar automáticamente el código lógico."], a: 1, f: "La planeación técnica garantiza la seguridad operativa y previene fallas eléctricas irreversibles en los microchips." },
+            { q: "En el contexto de IoT, ¿qué significa que un dispositivo opere en 'Tiempo Real'?", o: ["Que tarda horas en enviar la información.", "Que procesa y transmite los datos del entorno de manera inmediata conforme suceden los eventos.", "Que simula eventos que no existen en la realidad.", "Que utiliza exclusivamente el horario de otro país."], a: 1, f: "Operar en tiempo real implica una latencia mínima para responder con inmediatez ante eventos críticos." },
+            { q: "Al programar la lógica de un sistema IoT, la instrucción 'SI (Temperatura > 30°C) ENTONCES Encender Ventilador' representa:", o: ["Una falla de seguridad en el circuito.", "Una regla condicional lógica dentro del algoritmo de control.", "Una topología de red física.", "Un formato de archivo estático."], a: 1, f: "Las estructuras condicionales (SI / ENTONCES) permiten a la máquina tomar decisiones automatizadas basadas en umbrales." },
+            { q: "¿Qué tipo de energía eléctrica utilizan comúnmente las tarjetas controladoras de desarrollo en el laboratorio?", o: ["Corriente alterna de alto voltaje.", "Corriente continua (Directa) de bajo voltaje (3.3V o 5V).", "Energía magnética sin cables.", "Corriente trifásica industrial."], a: 1, f: "Los circuitos digitales operan de forma segura con corriente directa de bajo voltaje." },
+            { q: "(Falso o Verdadero) Un sensor de humedad de suelo es capaz de abrir mecánicamente una compuerta por sí solo sin usar actuadores.", o: ["Verdadero", "Falso"], a: 1, f: "Falso: El sensor únicamente mide la variable física y genera un dato digital; requiere de un actuador (como un servomotor o solenoide) para mover compuertas." },
+            { q: "(Falso o Verdadero) El Internet de las Cosas (IoT) requiere de redes de comunicación para transmitir y compartir datos entre dispositivos.", o: ["Verdadero", "Falso"], a: 0, f: "Verdadero: La conectividad por redes (Wi-Fi, Bluetooth, Zigbee, etc.) es el medio fundamental para que los dispositivos intercambien datos." },
+            { q: "(Falso o Verdadero) Una fotorresistencia (LDR) es un sensor que varía su resistencia eléctrica según la intensidad de luz recibida.", o: ["Verdadero", "Falso"], a: 0, f: "Verdadero: El sensor LDR modifica su comportamiento eléctrico en función de la luminosidad ambiental, sirviendo para detectar luz u oscuridad." },
+            { q: "(Falso o Verdadero) En un sistema automatizado de lazo abierto existe un sensor que retroalimenta y corrige las acciones de forma continua.", o: ["Verdadero", "Falso"], a: 1, f: "Falso: Los sistemas de lazo abierto ejecutan una orden sin verificar el resultado final; los de lazo cerrado son los que cuentan con retroalimentación." },
+            { q: "(Falso o Verdadero) La automatización sustentable busca optimizar el uso de recursos naturales como agua y energía mediante el análisis de datos.", o: ["Verdadero", "Falso"], a: 0, f: "Verdadero: Integrar tecnología IoT permite dosificar insumos de forma ecológica y eficiente según las necesidades reales del entorno." }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let studentName = "";
+        let studentGroup = "";
+        let currentStudentKey = "";
+        let answered = false;
+
+        // Verificar si ya hay datos previos al escribir el nombre o cambiar grupo
+        document.getElementById('student-name').addEventListener('input', checkPreviousAttempts);
+        document.getElementById('student-group').addEventListener('change', checkPreviousAttempts);
+
+        function getStorageKey() {
+            const name = document.getElementById('student-name').value.trim().toUpperCase();
+            const group = document.getElementById('student-group').value;
+            return name && group ? `examen_p2_${group}_${name}` : null;
+        }
+
+        function checkPreviousAttempts() {
+            const key = getStorageKey();
+            const alertBox = document.getElementById('prev-attempts-alert');
+            if (key) {
+                const history = JSON.parse(localStorage.getItem(key)) || [];
+                if (history.length > 0) {
+                    alertBox.classList.remove('hidden');
+                    alertBox.innerHTML = `⚠️ <strong>Aviso:</strong> El alumno <strong>${document.getElementById('student-name').value}</strong> del Grupo <strong>${document.getElementById('student-group').value}</strong> ya cuenta con <strong>${history.length} intento(s)</strong> previo(s) en este parcial. Este nuevo intento quedará registrado.`;
+                } else {
+                    alertBox.classList.add('hidden');
+                }
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+
+        function startExam() {
+            studentName = document.getElementById('student-name').value.trim();
+            studentGroup = document.getElementById('student-group').value;
+
+            if (!studentName || !studentGroup) {
+                alert("Por favor ingresa tu nombre completo y selecciona tu grupo.");
+                return;
+            }
+
+            currentStudentKey = `examen_p2_${studentGroup}_${studentName.toUpperCase()}`;
+            const history = JSON.parse(localStorage.getItem(currentStudentKey)) || [];
+            const attemptNum = history.length + 1;
+
+            document.getElementById('display-user').innerText = `${studentName} (Grupo ${studentGroup})`;
+            document.getElementById('display-attempt-badge').innerText = `Intento #${attemptNum}`;
+
+            currentIdx = 0;
+            score = 0;
+
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            const qData = questions[currentIdx];
+            document.getElementById('current-q').innerText = currentIdx + 1;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = `${currentIdx + 1}. ${qData.q}`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+
+            qData.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-slate-800/80 hover:bg-slate-750 border-2 border-slate-700 rounded-xl font-medium text-slate-200 transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIdx, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const qData = questions[currentIdx];
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('feedback-panel');
+            feedback.classList.remove('hidden');
+
+            if (selectedIdx === qData.a) {
+                score++;
+                btnElement.className = "w-full text-left p-4 bg-emerald-950/60 border-2 border-emerald-500 rounded-xl font-bold text-emerald-300";
+                feedback.className = "p-4 rounded-xl text-sm leading-relaxed border-l-4 bg-emerald-950/20 border-emerald-500 text-emerald-300";
+                feedback.innerHTML = `<strong>✓ ¡Correcto!</strong> ${qData.f}`;
+            } else {
+                btnElement.className = "w-full text-left p-4 bg-rose-950/60 border-2 border-rose-500 rounded-xl font-bold text-rose-300";
+                buttons[qData.a].className = "w-full text-left p-4 bg-emerald-950/40 border-2 border-emerald-500/60 rounded-xl font-bold text-emerald-400";
+                feedback.className = "p-4 rounded-xl text-sm leading-relaxed border-l-4 bg-rose-950/20 border-rose-500 text-rose-300";
+                feedback.innerHTML = `<strong>✗ Incorrecto.</strong> ${qData.f}`;
+            }
+
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                renderQuestion();
+            } else {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            const grade = ((score / questions.length) * 10).toFixed(1);
+            const dateStr = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+
+            // Cargar historial previo y guardar nuevo intento
+            const history = JSON.parse(localStorage.getItem(currentStudentKey)) || [];
+            const newAttempt = {
+                attemptNumber: history.length + 1,
+                date: dateStr,
+                score: score,
+                total: questions.length,
+                grade: grade
+            };
+            history.push(newAttempt);
+            localStorage.setItem(currentStudentKey, JSON.stringify(history));
+
+            // Desplegar datos en pantalla
+            document.getElementById('result-user-info').innerText = `${studentName} — Grupo ${studentGroup}`;
+            document.getElementById('result-score').innerText = `${score}/20`;
+            document.getElementById('result-grade').innerText = grade;
+
+            // Renderizar tabla de intentos
+            const tbody = document.getElementById('attempts-table-body');
+            tbody.innerHTML = "";
+
+            history.forEach(item => {
+                const tr = document.createElement('tr');
+                const isFirst = item.attemptNumber === 1;
+                tr.innerHTML = `
+                    <td class="p-3 font-bold ${isFirst ? 'text-cyan-400' : 'text-slate-300'}">Intento #${item.attemptNumber}</td>
+                    <td class="p-3 text-slate-400">${item.date}</td>
+                    <td class="p-3 text-center font-bold">${item.score}/${item.total}</td>
+                    <td class="p-3 text-center font-black text-sm ${parseFloat(item.grade) >= 6 ? 'text-emerald-400' : 'text-rose-400'}">${item.grade}</td>
+                    <td class="p-3 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isFirst ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+                            ${isFirst ? 'Oficial (1.º)' : 'Reintento'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function retakeExam() {
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-welcome').classList.remove('hidden');
+            checkPreviousAttempts();
+        }
+    </script>
+</body>
+</html>
